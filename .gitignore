@@ -1,0 +1,11 @@
+# Generated files and local state
+*.log
+*.bak
+*.disabled
+**/interop/
+**/unity-libs/
+**/cache/
+**/BrigadeModMenu_hud.*
+**/BrigadeModMenu_measured.txt
+.DS_Store
+Thumbs.db
