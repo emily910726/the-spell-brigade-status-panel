@@ -4,7 +4,8 @@
 
 | 组件 | 来源 | 备注 |
 | --- | --- | --- |
-| StatusPanel 0.4.0 | 用户提供的 StatusPanel / TSB 插件包 | 上游原始源码及独立许可未随包提供；本仓库二进制增加了本局计时补丁，补丁脚本随仓库提供 |
+| StatusPanel 0.4.1（基于 0.4.0） | 用户提供的 StatusPanel / TSB 插件包 | 上游原始源码及独立许可未随包提供；本仓库增加本局计时与元素汇总集成，补丁脚本随仓库提供 |
+| StatusPanel.Elements | 本仓库新增组件 | 按事件记录元素伤害及生成汇总文本；源码和模拟测试随仓库提供 |
 | MiniMap 0.2.2 (`local.minimap`) | 用户提供的 TSB-Mods-plugins-only.zip | 原始源码及独立许可未随包提供；原中文说明见 docs/upstream/TSB-README_CN.txt |
 | Mod Menu 1.1.0 | [Zamos / Thunderstore](https://thunderstore.io/c/the-spell-brigade/p/Zamos/Mod_Menu/) | 原 README 随仓库保留 |
 | Scroll Counter 1.2.1 | [Zamos / Thunderstore](https://thunderstore.io/c/the-spell-brigade/p/Zamos/Scroll_Counter/) | 原 README 随仓库保留；依赖 Mod Menu |

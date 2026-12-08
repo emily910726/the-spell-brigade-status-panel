@@ -12,7 +12,7 @@
 
 | 插件 | 版本 | 功能 |
 | --- | --- | --- |
-| Status Panel | 0.4.0 + 本仓库计时补丁 | 技能属性、DPS、总伤害、神器；最上方显示本局时间；示例宽度 400 像素 |
+| Status Panel | 0.4.1（基于原版 0.4.0） | 顶部显示本局时间、元素增伤、元素累计伤害和平均 DPS；技能属性、神器；示例宽度 400 像素 |
 | Mini Map | 0.2.2 | 真实地形底图、任务目标、神器、血瓶、队友、Boss 和任务信息 |
 | Scroll Counter | 1.2.1 | 地图上尚未拾取的卷轴数量，包含未开启的卷轴宝箱 |
 | Mod Menu | 1.1.0 | 在游戏「选项 → Mods」中调整插件设置；Scroll Counter 的依赖 |
@@ -42,7 +42,9 @@ The Spell Brigade/
     │   ├── local.minimap.cfg
     │   └── SpellBrigade.ScrollCounter.cfg
     └── plugins/
-        ├── StatusPanel/StatusPanel.dll
+        ├── StatusPanel/
+        │   ├── StatusPanel.dll
+        │   └── StatusPanel.Elements.dll
         ├── Minimap/MiniMap.dll
         ├── ScrollCounter/ScrollCounter.dll
         └── ModMenu/BrigadeModMenu.dll
@@ -67,6 +69,19 @@ The Spell Brigade/
 | 调整位置 | 拖动顶部标题栏 | 按住 Select + 十字键上 / 下，切换屏幕四角 |
 
 面板第一行显示 **本局时间 MM:SS**，使用游戏的本局计时；升级选择等游戏计时暂停时也会停止。超过一小时后分钟继续累计，例如 `60:00`。
+
+### 顶部元素统计（0.4.1）
+
+顶部原有的快捷键提示已移除，拖动标题栏和原快捷键仍然有效。本局时间下面新增：
+
+- **技能增伤**：该元素当前已装备技能的伤害属性相对技能基础伤害的提升。同元素多个技能加成不同时显示范围，例如 `+20%~+50%`；没有对应技能时显示 `—`。这是伤害属性加成，不包含敌人抗性、暴击和命中条件导致的最终伤害变化。
+- **元素效果加成（通用）**：游戏的 ElementStrengthMultiplier 相对基础值的提升，是所有元素共用的属性，并非五种独立加成。
+- **总伤**：按本机收到的实际对敌伤害事件累加，只记录自己的伤害，排除队友和可破坏物。无元素、双重及混合元素按命中时的元素分别统计；例如火+雷单独一行，不重复计入火和雷。
+- **平均 DPS**：该行累计伤害 ÷ 本局已进行秒数。菜单暂停期间不增加游戏时间，不是最近几秒的瞬时 DPS。
+
+基础五种元素固定显示，其他元素组合在装备或产生伤害后显示。隐藏面板仍会记录，开始新对局自动清零；已经统计的旧元素伤害不会因为技能后来灌注而改归其他元素。
+
+更新时请同时复制 **StatusPanel.dll 和 StatusPanel.Elements.dll**，缺少后者会导致面板无法加载。恢复到进行中的存档或游戏未向本机发送的远端伤害事件，无法补录为完整的历史统计。
 
 ## 小地图操作
 
@@ -137,8 +152,10 @@ WINEDLLOVERRIDES="winhttp=n,b" %command%
 
 ## 文件来源与补丁
 
-此仓库提供已编译插件、配置示例和计时补丁脚本，并非所有插件的原始源码仓库。各插件来源、上游链接及版权说明见 [THIRD_PARTY.md](THIRD_PARTY.md)。原包说明保存在 [docs/upstream](docs/upstream)。
+此仓库提供已编译插件、配置示例、计时与面板集成补丁脚本，以及元素统计组件的完整源码和模拟测试；并非所有插件的原始源码仓库。各插件来源、上游链接及版权说明见 [THIRD_PARTY.md](THIRD_PARTY.md)。原包说明保存在 [docs/upstream](docs/upstream)。
 
 `tools/Add-RunTimer.ps1` 可对原版 StatusPanel 0.4.0 应用计时补丁，要求本地已有 BepInEx 的 Mono.Cecil 和游戏生成的 `interop/Runtime.dll`；操作方法见脚本参数。仓库中的 DLL 已打好补丁，普通安装无需运行脚本。
+
+元素组件源码与测试说明见 [src/StatusPanel.Elements](src/StatusPanel.Elements)。`tools/Add-ElementSummary.ps1` 将编译后的组件接入本仓库原有的计时版 0.4.0，生成状态面板 0.4.1。
 
 发布内容的 SHA-256 校验值见 [SHA256SUMS.txt](SHA256SUMS.txt)。

@@ -9,3 +9,5 @@
 **/BrigadeModMenu_measured.txt
 .DS_Store
 Thumbs.db
+**/bin/
+**/obj/
