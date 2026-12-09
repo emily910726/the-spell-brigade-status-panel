@@ -143,7 +143,7 @@ namespace StatusPanelElements
                     text.Append("<color=#78dce8><b>元素伤害</b></color>  <size=85%>总伤 ")
                         .Append(ElementTotals.Number(allDamage)).Append(" · DPS ")
                         .Append(ElementTotals.Number(elapsed > 0 ? allDamage / elapsed : 0)).Append("</size>\n");
-                    text.Append("<size=80%><color=#9aa0a6>元素 · 技能增伤 · 总伤（占比）</color></size>\n");
+                    text.Append("<size=80%><color=#9aa0a6>元素 · 技能增伤 · 总伤（占比）· DPS</color></size>\n");
                     foreach (int e in order)
                     {
                         if (!equipped[e] && totals.Total(e) == 0) continue;
@@ -151,7 +151,8 @@ namespace StatusPanelElements
                         if (bonusKnown[e] && maximum[e] - minimum[e] >= 0.1) bonus += "~" + ElementTotals.Percent(maximum[e]);
                         text.Append("<size=90%>").Append(names[e]).Append("  <color=#a9dc76>").Append(bonus)
                             .Append("</color>  ").Append(ElementTotals.Number(totals.Total(e)))
-                            .Append("（").Append(ElementTotals.Number(allDamage > 0 ? totals.Total(e) / allDamage * 100 : 0)).Append("%）</size>\n");
+                            .Append("（").Append(ElementTotals.Number(allDamage > 0 ? totals.Total(e) / allDamage * 100 : 0)).Append("%）  DPS ")
+                            .Append(ElementTotals.Number(totals.Dps(e, elapsed))).Append("</size>\n");
                     }
                 }
                 return text.ToString().TrimEnd();

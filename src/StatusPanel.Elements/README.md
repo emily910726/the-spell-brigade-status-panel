@@ -35,10 +35,10 @@ dotnet run --project tests/StatusPanel.Elements/StatusPanel.Elements.Tests.cspro
 4. 再把 0.4.1 主 DLL 与同一组件应用单面板补丁：
 
 ```powershell
-./tools/Add-CompactPanel.ps1 -GameDirectory "D:\SteamLibrary\steamapps\common\The Spell Brigade" -InputDll "./StatusPanel-0.4.1.dll" -HelperDll "./src/StatusPanel.Elements/bin/Release/net6.0/StatusPanel.Elements.dll" -OutputDll "./StatusPanel-0.4.2.dll"
+./tools/Add-CompactPanel.ps1 -GameDirectory "D:\SteamLibrary\steamapps\common\The Spell Brigade" -InputDll "./StatusPanel-0.4.1.dll" -HelperDll "./src/StatusPanel.Elements/bin/Release/net6.0/StatusPanel.Elements.dll" -OutputDll "./StatusPanel-0.4.3.dll"
 ```
 
-第三步的输出应命名为 `StatusPanel-0.4.1.dll` 作为此步输入。补丁校验其 SHA-256，只接受仓库 `9b4d62a` 发布的 0.4.1 主文件。最终将 0.4.2 主文件改名为 `StatusPanel.dll`，与配套组件一起安装。
+第三步的输出应命名为 `StatusPanel-0.4.1.dll` 作为此步输入。补丁校验其 SHA-256，只接受仓库 `9b4d62a` 发布的 0.4.1 主文件。最终将 0.4.3 主文件改名为 `StatusPanel.dll`，与配套组件一起安装。
 
 ## 单面板布局
 
@@ -52,6 +52,6 @@ dotnet run --project tests/StatusPanel.Elements/StatusPanel.Elements.Tests.cspro
 - 每帧维护事件订阅、玩家归属和对局生命周期；生成文本与统计事件分开，所以隐藏 HUD 不会暂停统计。
 - 新 RunManager 或时间回退会清空统计；普通暂停不会清空。
 - 技能增伤由当前 GetSpellValue(Damage) / Stat.BaseValue - 1 计算。相同元素不同技能显示最小到最大范围。
-- 元素占比由单类事件伤害除以全部事件伤害计算；DPS 在标题汇总为总伤除以游戏计时。
+- 元素占比由单类事件伤害除以全部事件伤害计算；总 DPS 和各元素 DPS 分别由对应累计伤害除以游戏计时。
 - 元素效果强度读取角色的 ElementStrengthMultiplier，是通用属性，不伪造每元素独立数值。
 - 无法补录组件启用前的伤害，联机可见范围取决于游戏向本机发出的 LocalEvents.OnDamageDealt。

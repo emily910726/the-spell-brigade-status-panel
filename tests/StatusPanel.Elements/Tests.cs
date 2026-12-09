@@ -17,8 +17,8 @@ class Tests
   var stats=new PlayerStats();stats.Character.Add(new Stat{StatType=StatType.ElementStrengthMultiplier,BaseValue=1,Value=1.2f});Spell(stats,SpellType.First,ElementType.Fire,150);Spell(stats,SpellType.Second,ElementType.Fire,200);Spell(stats,SpellType.Third,ElementType.FireLightning,125);
   Hit(ElementType.Fire,100,7,SpellTargetType.Enemy);Hit(ElementType.Fire,999,8,SpellTargetType.Enemy);Hit(ElementType.Fire,999,7,SpellTargetType.Reginald);Hit(ElementType.Fire,999,7,SpellTargetType.BreakableProp);Hit(ElementType.FireLightning,50,7,SpellTargetType.Enemy);
   RunManager.Instance.Seconds=10;ElementSummary.Tick(id);string text=ElementSummary.Build(stats);
-  Check(text.Contains("火  <color=#a9dc76>+50%~+100%</color>  100（66.7%）"),"range and own enemy damage only");
-  Check(text.Contains("火+雷  <color=#a9dc76>+25%</color>  50（33.3%）"),"mixed element isolated");
+  Check(text.Contains("火  <color=#a9dc76>+50%~+100%</color>  100（66.7%）  DPS 10"),"range, own damage, share and per-element DPS");
+  Check(text.Contains("火+雷  <color=#a9dc76>+25%</color>  50（33.3%）  DPS 5"),"mixed element isolated with its own DPS");
   Check(text.Contains("额外元素强度 +20%"),"shared elemental strength");Check(!text.Contains("冰  <color"),"unused zero elements hidden");
   ElementSummary.Tick(id);Check(ElementSummary.Build(stats)==text,"paused run preserves average DPS");Check(LocalEvents.OnDamageDealt.SubscribeCount==1,"no duplicate listener");
   Hit(ElementType.Fire,50,7,SpellTargetType.Enemy);RunManager.Instance.Seconds=15;ElementSummary.Tick(id);Check(ElementSummary.Build(stats).Contains("总伤 200 · DPS 13.3"),"records without rendering panel");
