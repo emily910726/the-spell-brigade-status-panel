@@ -8,5 +8,6 @@
   <ItemGroup>
     <Compile Include="../../src/StatusPanel.Elements/ElementTotals.cs" Link="ElementTotals.cs" />
     <Compile Include="../../src/StatusPanel.Elements/ElementSummary.cs" Link="ElementSummary.cs" />
+    <Compile Include="../../src/StatusPanel.Elements/PanelTextLayout.cs" Link="PanelTextLayout.cs" />
   </ItemGroup>
 </Project>

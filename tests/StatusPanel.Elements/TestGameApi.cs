@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+namespace StatusPanelElements { public static class PanelTabs { public static void Initialize(BepInEx.Logging.ManualLogSource log){} public static void HandleInput(){} } }
 
 namespace BepInEx.Logging { public class ManualLogSource { public List<string> Info=new List<string>(); public List<string> Warnings=new List<string>(); public void LogInfo(object s){Info.Add(s.ToString());} public void LogWarning(object s){Warnings.Add(s.ToString());} } }
 namespace Il2CppSystem { public sealed class Action<T> { readonly System.Action<T> action; Action(System.Action<T> a){action=a;} public void Invoke(T value){action(value);} public static explicit operator Action<T>(System.Action<T> a){return new Action<T>(a);} } }

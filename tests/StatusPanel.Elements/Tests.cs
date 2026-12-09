@@ -17,16 +17,21 @@ class Tests
   var stats=new PlayerStats();stats.Character.Add(new Stat{StatType=StatType.ElementStrengthMultiplier,BaseValue=1,Value=1.2f});Spell(stats,SpellType.First,ElementType.Fire,150);Spell(stats,SpellType.Second,ElementType.Fire,200);Spell(stats,SpellType.Third,ElementType.FireLightning,125);
   Hit(ElementType.Fire,100,7,SpellTargetType.Enemy);Hit(ElementType.Fire,999,8,SpellTargetType.Enemy);Hit(ElementType.Fire,999,7,SpellTargetType.Reginald);Hit(ElementType.Fire,999,7,SpellTargetType.BreakableProp);Hit(ElementType.FireLightning,50,7,SpellTargetType.Enemy);
   RunManager.Instance.Seconds=10;ElementSummary.Tick(id);string text=ElementSummary.Build(stats);
-  Check(text.Contains("火  <color=#a9dc76>+50%~+100%</color>  总伤 100  DPS 10"),"range and own enemy damage only");
-  Check(text.Contains("火+雷  <color=#a9dc76>+25%</color>  总伤 50  DPS 5"),"mixed element isolated");
-  Check(text.Contains("元素效果加成 +20%"),"shared elemental strength");Check(text.Contains("冰  <color=#a9dc76>—</color>  总伤 0  DPS 0"),"unequipped element not fake 0 percent");
+  Check(text.Contains("火  <color=#a9dc76>+50%~+100%</color>  100（66.7%）"),"range and own enemy damage only");
+  Check(text.Contains("火+雷  <color=#a9dc76>+25%</color>  50（33.3%）"),"mixed element isolated");
+  Check(text.Contains("额外元素强度 +20%"),"shared elemental strength");Check(!text.Contains("冰  <color"),"unused zero elements hidden");
   ElementSummary.Tick(id);Check(ElementSummary.Build(stats)==text,"paused run preserves average DPS");Check(LocalEvents.OnDamageDealt.SubscribeCount==1,"no duplicate listener");
-  Hit(ElementType.Fire,50,7,SpellTargetType.Enemy);RunManager.Instance.Seconds=15;ElementSummary.Tick(id);Check(ElementSummary.Build(stats).Contains("总伤 150  DPS 10"),"records without rendering panel");
+  Hit(ElementType.Fire,50,7,SpellTargetType.Enemy);RunManager.Instance.Seconds=15;ElementSummary.Tick(id);Check(ElementSummary.Build(stats).Contains("总伤 200 · DPS 13.3"),"records without rendering panel");
   var old=LocalEvents.OnDamageDealt;LocalEvents.OnDamageDealt=new GameEvent<DamageDealtEventArgs>();ElementSummary.Tick(id);old.Trigger(new DamageDealtEventArgs{SpellTargetType=SpellTargetType.Enemy,DamageDealt=999,PlayerDamageInfo=new PlayerDamageInfo{OwnerClientId=7,Element=ElementType.Fire}});Hit(ElementType.Fire,50,7,SpellTargetType.Enemy);
-  Check(ElementSummary.Build(stats).Contains("总伤 200"),"event replacement unsubscribes previous listener");
-  RunManager.Instance=new RunManager{Pointer=new IntPtr(2),Seconds=0};ElementSummary.Tick(id);Check(ElementSummary.Build(stats).Contains("总伤 0  DPS 0"),"new run clears history");
-  Hit(ElementType.Fire,100,7,SpellTargetType.Enemy);RunManager.Instance.Seconds=20;ElementSummary.Tick(id);RunManager.Instance.Seconds=0;ElementSummary.Tick(id);Check(ElementSummary.Build(stats).Contains("火  <color=#a9dc76>+50%~+100%</color>  总伤 0"),"same manager time rollback clears history");
-  ElementSummary.Tick(null);Hit(ElementType.Fire,999,7,SpellTargetType.Enemy);Check(ElementSummary.Build(stats).Contains("总伤 0  DPS 0"),"no player means no recording");Check(log.Warnings.Count==0,"no runtime warnings");
-  Console.WriteLine("PASS: "+checks+" accounting, formatting, ownership, hybrid, lifecycle and rendering checks.");
+  Check(ElementSummary.Build(stats).Contains("总伤 250"),"event replacement unsubscribes previous listener");
+  RunManager.Instance=new RunManager{Pointer=new IntPtr(2),Seconds=0};ElementSummary.Tick(id);Check(ElementSummary.Build(stats).Contains("总伤 0 · DPS 0"),"new run clears history");
+  Hit(ElementType.Fire,100,7,SpellTargetType.Enemy);RunManager.Instance.Seconds=20;ElementSummary.Tick(id);RunManager.Instance.Seconds=0;ElementSummary.Tick(id);Check(ElementSummary.Build(stats).Contains("火  <color=#a9dc76>+50%~+100%</color>  0（0%）"),"same manager time rollback clears history");
+  ElementSummary.Tick(null);Hit(ElementType.Fire,999,7,SpellTargetType.Enemy);Check(ElementSummary.Build(stats).Contains("总伤 0 · DPS 0"),"no player means no recording");Check(log.Warnings.Count==0,"no runtime warnings");
+  var wrapped=PanelTextLayout.Wrap("<b>火焰伤害</b>123456",4,s=>s.Length);
+  Check(string.Join("",wrapped.ToArray())=="火焰伤害123456","wrapping preserves visible text");
+  foreach(var line in wrapped)Check(line.Length<=4,"wrapped width stays within bound");
+  Check(PanelTextLayout.ClampOffset(999,20,8)==12&&PanelTextLayout.ClampOffset(-2,20,8)==0,"scroll offset clamped");
+  Check(PanelTextLayout.Compact("a\nb\nc\nd",true)=="a\nb\nc"&&PanelTextLayout.Compact("a\nb",false)=="a","compact descriptions");
+  Console.WriteLine("PASS: "+checks+" accounting, lifecycle, compact layout and overflow checks.");
  }
 }

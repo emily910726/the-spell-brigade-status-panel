@@ -32,11 +32,26 @@ dotnet run --project tests/StatusPanel.Elements/StatusPanel.Elements.Tests.cspro
 
 `-InputDll` 校验只接受指定的计时版，避免重复注入。输出 DLL 与 StatusPanel.Elements.dll 必须一起放到 `BepInEx/plugins/StatusPanel/`。
 
+4. 再把 0.4.1 主 DLL 与同一组件应用单面板补丁：
+
+```powershell
+./tools/Add-CompactPanel.ps1 -GameDirectory "D:\SteamLibrary\steamapps\common\The Spell Brigade" -InputDll "./StatusPanel-0.4.1.dll" -HelperDll "./src/StatusPanel.Elements/bin/Release/net6.0/StatusPanel.Elements.dll" -OutputDll "./StatusPanel-0.4.2.dll"
+```
+
+第三步的输出应命名为 `StatusPanel-0.4.1.dll` 作为此步输入。补丁校验其 SHA-256，只接受仓库 `9b4d62a` 发布的 0.4.1 主文件。最终将 0.4.2 主文件改名为 `StatusPanel.dll`，与配套组件一起安装。
+
+## 单面板布局
+
+`PanelTabs` 是为保持内部接口兼容而保留的类名，实际界面没有标签页。Capture 重排原有 RowData，保留咒语的 TMP 富文本、图标及 IconScale；神器仅取名称和层数所在首行。Fit 为正文建立 RectMask2D 裁切区，沿用原行的字号、自动换行和图标布局，限制面板高度并通过像素偏移滚动。计时与操作提示留在裁切区外。没有把正文转成纯文字重画。
+
+护甲比例调用本地玩家 HealthContainer 的 CalculateDamageAfterArmor；升级阈值来自 StoreItemDataRepository 中 CharacterImprovementData 的 statLimitForOffer。阈值用于升级是否继续提供，不是属性硬上限。
+
 ## 统计定义
 
 - 每个伤害事件只进入其 DamageInfo.Element 对应的一格。
 - 每帧维护事件订阅、玩家归属和对局生命周期；生成文本与统计事件分开，所以隐藏 HUD 不会暂停统计。
 - 新 RunManager 或时间回退会清空统计；普通暂停不会清空。
 - 技能增伤由当前 GetSpellValue(Damage) / Stat.BaseValue - 1 计算。相同元素不同技能显示最小到最大范围。
+- 元素占比由单类事件伤害除以全部事件伤害计算；DPS 在标题汇总为总伤除以游戏计时。
 - 元素效果强度读取角色的 ElementStrengthMultiplier，是通用属性，不伪造每元素独立数值。
 - 无法补录组件启用前的伤害，联机可见范围取决于游戏向本机发出的 LocalEvents.OnDamageDealt。

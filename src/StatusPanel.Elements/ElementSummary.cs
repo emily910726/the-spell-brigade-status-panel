@@ -22,6 +22,7 @@ namespace StatusPanelElements
         public static void Initialize(ManualLogSource log)
         {
             logger = log;
+            PanelTabs.Initialize(log);
             logger.LogInfo("Element summary ready: per-hit element totals, run-average DPS and spell damage bonuses.");
         }
 
@@ -29,6 +30,7 @@ namespace StatusPanelElements
         {
             try
             {
+                PanelTabs.HandleInput();
                 // Rebind if the game's static event is replaced between sessions.
                 GameEvent<DamageDealtEventArgs> current = LocalEvents.OnDamageDealt;
                 if (current != null && (damageEvent == null || current.Pointer != damageEvent.Pointer))
@@ -132,25 +134,32 @@ namespace StatusPanelElements
                     }
                 }
                 StringBuilder text = new StringBuilder(1024);
-                text.Append("<color=#78dce8><b>元素伤害</b></color>  <size=85%>技能增伤 / 总伤 / 平均DPS</size>\n");
-                text.Append("<size=85%>元素效果加成 ").Append(ElementTotals.Percent(elementBonus)).Append("（通用）</size>\n");
+                if (!double.IsNaN(elementBonus) && Math.Abs(elementBonus) >= 0.05)
+                    text.Append("<size=85%>额外元素强度 ").Append(ElementTotals.Percent(elementBonus)).Append("（通用）</size>\n");
                 lock (gate)
                 {
+                    double allDamage = 0;
+                    for (int e = 0; e < 21; ++e) allDamage += totals.Total(e);
+                    text.Append("<color=#78dce8><b>元素伤害</b></color>  <size=85%>总伤 ")
+                        .Append(ElementTotals.Number(allDamage)).Append(" · DPS ")
+                        .Append(ElementTotals.Number(elapsed > 0 ? allDamage / elapsed : 0)).Append("</size>\n");
+                    text.Append("<size=80%><color=#9aa0a6>元素 · 技能增伤 · 总伤（占比）</color></size>\n");
                     foreach (int e in order)
                     {
-                        bool basic = e == 1 || e == 3 || e == 6 || e == 10 || e == 15;
-                        if (!basic && !equipped[e] && totals.Total(e) == 0) continue;
+                        if (!equipped[e] && totals.Total(e) == 0) continue;
                         string bonus = bonusKnown[e] ? ElementTotals.Percent(minimum[e]) : "—";
                         if (bonusKnown[e] && maximum[e] - minimum[e] >= 0.1) bonus += "~" + ElementTotals.Percent(maximum[e]);
                         text.Append("<size=90%>").Append(names[e]).Append("  <color=#a9dc76>").Append(bonus)
-                            .Append("</color>  总伤 ").Append(ElementTotals.Number(totals.Total(e)))
-                            .Append("  DPS ").Append(ElementTotals.Number(totals.Dps(e, elapsed))).Append("</size>\n");
+                            .Append("</color>  ").Append(ElementTotals.Number(totals.Total(e)))
+                            .Append("（").Append(ElementTotals.Number(allDamage > 0 ? totals.Total(e) / allDamage * 100 : 0)).Append("%）</size>\n");
                     }
                 }
                 return text.ToString().TrimEnd();
             }
             catch (Exception ex) { Warn(ex); return "<color=#9aa0a6>元素统计暂不可用</color>"; }
         }
+
+        public static GameplayPlayerIdentity CurrentPlayer() { lock (gate) return player; }
 
         static void Warn(Exception ex)
         {
