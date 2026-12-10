@@ -27,7 +27,7 @@ namespace StatusPanelElements
         static float scanAt;
         static bool capLogged;
 
-        public static void Initialize(ManualLogSource logger) { log = logger; }
+        public static void Initialize(ManualLogSource logger) { log = logger; TeamSummary.Initialize(logger); }
 
         public static void HandleInput()
         {
@@ -90,7 +90,10 @@ namespace StatusPanelElements
                         if (!PanelTextLayout.Plain(raw).Contains("本局还没有")) items.Add(row);
                     }
                 }
-                rows.Clear(); rows.Add(timer); rows.Add(elements);
+                rows.Clear(); rows.Add(timer);
+                string team = TeamSummary.Build();
+                if (!string.IsNullOrEmpty(team)) AddRow(rows, team);
+                rows.Add(elements);
                 AddRow(rows, DefenseAndCaps(stats));
                 foreach (object item in items) rows.Add(item);
                 if (spells.Count > 0) AddRow(rows, "<b><color=#ffd866>— 咒语 —</color></b>");
@@ -102,7 +105,10 @@ namespace StatusPanelElements
         }
 
         public static void Reflow(IList rows, TMP_Text text, RectTransform rect, float panelWidth, float panelFont)
-        { panel = rect; fontSize = panelFont; }
+        {
+            panel = rect; fontSize = panelFont;
+            if (text != null && text.gameObject.activeSelf) text.gameObject.SetActive(false);
+        }
 
         static void AddRow(IList rows, string text)
         { object row = Activator.CreateInstance(rowType); textField.SetValue(row, text); rows.Add(row); }
@@ -131,8 +137,8 @@ namespace StatusPanelElements
                 RectTransform header = RowRect(renderedRows, 0), footer = RowRect(renderedRows, displayedCount - 1);
                 if (header.parent != rect) header.SetParent(rect, false);
                 if (footer.parent != rect) footer.SetParent(rect, false);
-                header.anchoredPosition = new Vector2(10, -28);
-                float bodyTop = 28 + header.rect.height + 6, contentHeight = 0;
+                header.anchoredPosition = new Vector2(10, -8);
+                float bodyTop = 8 + header.rect.height + 6, contentHeight = 0;
                 for (int i = 1; i < displayedCount - 1; ++i) contentHeight += RowRect(renderedRows, i).rect.height + 6;
                 if (contentHeight > 0) contentHeight -= 6;
                 float maxHeight = Math.Max(60, Screen.height * 0.78f - bodyTop - footer.rect.height - 16);

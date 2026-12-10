@@ -55,9 +55,9 @@ foreach($ret in @($layout.Body.Instructions | Where-Object {$_.OpCode.Code -eq '
  $il.InsertBefore($ret,[Mono.Cecil.Cil.Instruction]::Create([Mono.Cecil.Cil.OpCodes]::Ldfld,$rendered))
  $il.InsertBefore($ret,[Mono.Cecil.Cil.Instruction]::Create([Mono.Cecil.Cil.OpCodes]::Call,$fit))
 }
-foreach($attr in $plugin.CustomAttributes){if($attr.AttributeType.Name -eq 'BepInPlugin'){$arg=$attr.ConstructorArguments[2];$attr.ConstructorArguments[2]=[Mono.Cecil.CustomAttributeArgument]::new($arg.Type,'0.4.3')}}
-($plugin.Fields | Where-Object Name -eq 'Version').Constant='0.4.3'
+foreach($attr in $plugin.CustomAttributes){if($attr.AttributeType.Name -eq 'BepInPlugin'){$arg=$attr.ConstructorArguments[2];$attr.ConstructorArguments[2]=[Mono.Cecil.CustomAttributeArgument]::new($arg.Type,'0.4.4')}}
+($plugin.Fields | Where-Object Name -eq 'Version').Constant='0.4.4'
 $load=$plugin.Methods | Where-Object Name -eq 'Load'
-foreach($i in $load.Body.Instructions){if($i.OpCode.Code -eq 'Ldstr' -and $i.Operand -like 'Status Panel 0.4.1 loaded*'){$i.Operand='Status Panel 0.4.3 loaded: Compact single panel with original icons, rich text and bounded scrolling.'}}
+foreach($i in $load.Body.Instructions){if($i.OpCode.Code -eq 'Ldstr' -and $i.Operand -like 'Status Panel 0.4.1 loaded*'){$i.Operand='Status Panel 0.4.4 loaded: Compact panel with party damage, DPS and synchronized shares.'}}
 $a.Write($OutputDll);$a.Dispose();$h.Dispose()
-'Built compact StatusPanel 0.4.3.'
+'Built compact StatusPanel 0.4.4.'

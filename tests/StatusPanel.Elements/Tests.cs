@@ -32,6 +32,16 @@ class Tests
   foreach(var line in wrapped)Check(line.Length<=4,"wrapped width stays within bound");
   Check(PanelTextLayout.ClampOffset(999,20,8)==12&&PanelTextLayout.ClampOffset(-2,20,8)==0,"scroll offset clamped");
   Check(PanelTextLayout.Compact("a\nb\nc\nd",true)=="a\nb\nc"&&PanelTextLayout.Compact("a\nb",false)=="a","compact descriptions");
-  Console.WriteLine("PASS: "+checks+" accounting, lifecycle, compact layout and overflow checks.");
+  var party=new System.Collections.Generic.List<TeamOutputRow>{new TeamOutputRow{Name="我",Known=true,Damage=300},new TeamOutputRow{Name="队友",Known=true,Damage=100}};
+  string team=TeamOutput.Build(party,10,"");
+  Check(team.Contains("300  DPS 30  75%")&&team.Contains("100  DPS 10  25%"),"team authoritative totals, DPS and shares");
+  party[1].Known=false;team=TeamOutput.Build(party,10,"等待同步");
+  Check(team.Contains("等待同步")&&!PanelTextLayout.Plain(team).Contains("75%")&&team.Contains("300  DPS 30  —"),"missing teammate is pending and suppresses incomplete shares");
+  party[1].Known=true;party[1].Damage=0;party[0].Damage=0;
+  Check(TeamOutput.Build(party,0,"").Contains("0  DPS 0  0%"),"confirmed zero damage differs from missing data");
+  party[1].Damage=double.NaN;Check(TeamOutput.Build(party,10,"").Contains("等待同步"),"invalid teammate damage is unavailable");
+  Check(!TeamOutput.SafeName("<b>恶意名字</b>\n").Contains("<"),"player names cannot inject TMP markup");
+  Check(TeamOutput.SafeName("😀😀😀😀😀😀😀")=="😀😀😀😀😀😀…","name shortening preserves Unicode characters");
+  Console.WriteLine("PASS: "+checks+" accounting, lifecycle, team output and layout checks.");
  }
 }

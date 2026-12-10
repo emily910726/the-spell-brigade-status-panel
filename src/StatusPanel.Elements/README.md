@@ -35,10 +35,10 @@ dotnet run --project tests/StatusPanel.Elements/StatusPanel.Elements.Tests.cspro
 4. 再把 0.4.1 主 DLL 与同一组件应用单面板补丁：
 
 ```powershell
-./tools/Add-CompactPanel.ps1 -GameDirectory "D:\SteamLibrary\steamapps\common\The Spell Brigade" -InputDll "./StatusPanel-0.4.1.dll" -HelperDll "./src/StatusPanel.Elements/bin/Release/net6.0/StatusPanel.Elements.dll" -OutputDll "./StatusPanel-0.4.3.dll"
+./tools/Add-CompactPanel.ps1 -GameDirectory "D:\SteamLibrary\steamapps\common\The Spell Brigade" -InputDll "./StatusPanel-0.4.1.dll" -HelperDll "./src/StatusPanel.Elements/bin/Release/net6.0/StatusPanel.Elements.dll" -OutputDll "./StatusPanel-0.4.4.dll"
 ```
 
-第三步的输出应命名为 `StatusPanel-0.4.1.dll` 作为此步输入。补丁校验其 SHA-256，只接受仓库 `9b4d62a` 发布的 0.4.1 主文件。最终将 0.4.3 主文件改名为 `StatusPanel.dll`，与配套组件一起安装。
+第三步的输出应命名为 `StatusPanel-0.4.1.dll` 作为此步输入。补丁校验其 SHA-256，只接受仓库 `9b4d62a` 发布的 0.4.1 主文件。最终将 0.4.4 主文件改名为 `StatusPanel.dll`，与配套组件一起安装。
 
 ## 单面板布局
 
@@ -55,3 +55,11 @@ dotnet run --project tests/StatusPanel.Elements/StatusPanel.Elements.Tests.cspro
 - 元素占比由单类事件伤害除以全部事件伤害计算；总 DPS 和各元素 DPS 分别由对应累计伤害除以游戏计时。
 - 元素效果强度读取角色的 ElementStrengthMultiplier，是通用属性，不伪造每元素独立数值。
 - 无法补录组件启用前的伤害，联机可见范围取决于游戏向本机发出的 LocalEvents.OnDamageDealt。
+
+## 队伍输出与标题（0.4.4）
+
+TeamSummary 在房主端读取 PlayerGameplayStatsProvider.playerStatsTracker.GetStatsFor 的 EnemyDamageDealt；在客户端读取游戏现有 gameplayStats 同步快照。仅已生成的玩家身份进入队伍列表，不主动调用任何同步 RPC。客户端快照使用接收时的本局秒数计算平均 DPS，并显示同步时间；网络延迟可能引入少量误差。未同步的行显示等待，占比在全员数据齐全后才计算。
+
+TeamOutput 负责名字转义、Unicode 缩短、有效值检查和统计文本；其多玩家、缺失数据、零伤害和异常值情形包含在模拟测试中。TeamSummary 的完整联机客户端路径尚未实测；单人房主已验证与元素总伤和 DPS 一致。
+
+标题 TMP 对象在 Reflow 中隐藏，计时从顶部 8 像素处开始，保留原顶部拖动区域。

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>MiniMap.Markers</AssemblyName>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+  <Target Name="CheckInputs" BeforeTargets="ResolveReferences">
+    <Error Condition="!Exists('$(GameDirectory)/BepInEx/interop/Runtime.dll')" Text="Pass -p:GameDirectory=... after running BepInEx once." />
+    <Error Condition="!Exists('$(MiniMapReference)')" Text="Pass -p:MiniMapReference=... using Prepare-MiniMapReference.ps1 -ForCompilation." />
+  </Target>
+  <ItemGroup>
+    <Reference Include="$(GameDirectory)/BepInEx/interop/*.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDirectory)/BepInEx/core/BepInEx.Core.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDirectory)/BepInEx/core/Il2CppInterop.Runtime.dll"><Private>false</Private></Reference>
+    <Reference Include="$(MiniMapReference)"><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>
